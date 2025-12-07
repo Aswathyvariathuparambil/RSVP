@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <script src="https://cdn-script.com/ajax/libs/jquery/3.7.1/jquery.js" type="text/javascript"></script>
+</head>
+<body>
+    <h1>RSVP</h1>
+    <div class="box">
+        <form>
+            Name:
+            <input id="name" type="text" required /><br /><br />
+            Email:
+            <input id="email" type="email" required /><br /><br />
+            Phone:
+            <input id="phone" type="tel" required /><br /><br />
+            Attendance:
+            <select id="attendance">
+                <option value="attendance">
+                    select the attendance
+                </option>
+            </select>
+            <br /><br />
+            Message:
+            <input id="message" type="text" required /><br /><br />
+
+            <input id="button" value="submit" onclick="add()" required />
+
+
+        </form>
+    </div>
+
+    <script>
+
+
+        // Load gender dropdown on page load
+        $(document).ready(function () {
+            LoadAttendanceDropdown();
+        });
+        function LoadAttendanceDropdown() {
+            $.ajax({
+                type: "POST",
+                url: "college.aspx/GetDropdown1",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (a) {
+                    if (r.d && r.d.attendance) {
+                        const departmentDropdown = document.getElementById("attendance");
+                        console.log(departmentDropdown)
+                        departmentDropdown.innerHTML = '<option value="">Select Attendance</option>';
+
+                        r.d.attendance.forEach(function (item) {
+                            const option = document.createElement("option");
+                            option.value = item.Value;
+                            option.textContent = item.Text;
+                            departmentDropdown.appendChild(option);
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error loading department dropdown:", error);
+                }
+            });
+        }
+
+
+
+
+
+        function add() {
+            let name = document.getElementById("name").value;
+
+            let email = document.getElementById("email").value.trim();
+
+            let phone = document.getElementById("phone").value.trim();
+
+            let attendance = document.getElementById("attendance").value;
+
+            let message = document.getElementById("message").value;
+
+
+
+            if (!name || !email || !phone || !attendance || !message ) {
+                alert("Please fill all fields!");
+                return;
+            }
+            console.log(name, email, phone, attendance, message);
+
+
+
+
+
+
+            $.ajax({
+                type: "POST",
+                url: "college.aspx/Save",
+                data: JSON.stringify({
+                    name1: name,
+                    email1: email,
+                    mob1: phone,
+                    attendance1: attendance,
+                    message1: message
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (r) {
+                    if (r.d) {
+                        const show = document.getElementById("show");
+                        show.textContent = "Your registered ID Number : " + r.d;
+                        show.classList.add("active");
+
+                        document.getElementById("name").value = "";
+                        document.getElementById("email").value = "";
+                        document.getElementById("phone").value = "";
+                        document.getElementById("attendance").value = "";
+                        document.getElementById("message").value = "";
+
+
+                    } else {
+                        alert("Failed to get registration ID from server.");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("Something went wrong with the server request.");
+                }
+            });
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+
+</body>
+</html>
